@@ -13,7 +13,7 @@ function S(z, s, d, y, i, a, g) { return { z: z, s: s, d: d, y: y, i: i, a: a, g
 function yanlisSec(d, adaylar, yedek) {
   var gor = {}, y = []; gor[String(d)] = 1;
   adaylar.forEach(function (a) { if (y.length < 3 && a[0] !== null && !gor[String(a[0])]) { gor[String(a[0])] = 1; y.push([String(a[0]), a[1]]); } });
-  for (var n = 1; y.length < 3 && n < 60; n++) { var v = yedek(n); if (v !== null && !gor[String(v)]) { gor[String(v)] = 1; y.push([String(v), "İşlemi bir kez daha dikkatle yap. Küçük bir hesap hatası olmuş olabilir."]); } }
+  for (var n = 1; y.length < 3 && n < 60; n++) { var v = yedek(n), n1 = "İşlemi bir kez daha dikkatle yap. Küçük bir hesap hatası olmuş olabilir."; if (Array.isArray(v)) { n1 = v[1]; v = v[0]; } if (v !== null && !gor[String(v)]) { gor[String(v)] = 1; y.push([String(v), n1]); } }
   return y;
 }
 function bin(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }

@@ -56,7 +56,7 @@
       '<div class="sira"><a class="dugme" href="#/soru/' + id + '">' + (kk.cevap ? "Soruşturmaya devam et" : "Vakayı çöz") + '</a><a class="dugme ikinci" href="#/kart/' + id + '">Kanıt eşleştir</a></div></div>' +
       '<div class="kagit"><h2>' + (ing ? "Sözcükler" : "Anahtar kavramlar") + '</h2><dl class="terim">' + k.kavram.map(v => "<div><dt" + (ing ? ' lang="en"' : "") + ">" + kac(v[0]) + "</dt><dd>" + kac(v[1]) + "</dd>" + (ing && ses ? '<button class="dinle" data-oku="' + kac(v[0]) + '" aria-label="' + kac(v[0]) + ' sözcüğünü dinle">' + SES + "</button>" : "") + '<span class="cz"></span></div>').join("") + "</dl></div>" +
       '<section class="kagit" id="etkinlik"><h2>Saha görevi: ' + kac(k.etkinlik.ad) + '</h2><p class="soluk">Gerekenler: ' + kac(k.etkinlik.mal) + '</p><ol class="adim">' + k.etkinlik.adim.map(a => "<li>" + kac(a) + "</li>").join("") + "</ol></section>" +
-      '<p class="kaynak">Kitabında: ' + kac(DERSLER[k.ders].kitaplar[k.kitap]) + ", sayfa " + k.sayfa + ".</p>", k.ders);
+      '<section class="kagit kitapla"><h2>Kitabınla birlikte</h2><p class="soluk">Kitabını aç, izleri sayfa sayfa sür.</p><ol>' + (k.kitapta || []).map(x => "<li><b>Sayfa " + kac(x[0]) + "</b><span>" + kac(x[1]) + "</span></li>").join("") + '</ol></section><p class="kaynak">Kitabında: ' + kac(DERSLER[k.ders].kitaplar[k.kitap]) + ", sayfa " + k.sayfa + ".</p>", k.ders);
     const anlat = n => { document.getElementById("anlatim").innerHTML = k.anlat[an[n]].map(p => "<p>" + bic(p) + "</p>").join("") + window.Sekil(k.g); $.querySelectorAll("[data-sv]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.sv === n)); };
     anlat(sv);
     $.querySelectorAll("[data-sv]").forEach(b => b.onclick = () => anlat(+b.dataset.sv));
@@ -75,6 +75,7 @@
     const bas = id ? M.konuKaydi(kayit, id).puan : 0;
     function sor() {
       const q = id ? M.soruSec(kayit, k, r, gecmis) : liste[sonuc.length], kn = konu(q.konu), sec = M.secenekler(q, r); gecmis.push(q.id);
+      const kitapYeri = q.sayfa ? '<p class="soluk kucuk-y">Kitabında benzer bir çalışma: sayfa ' + q.sayfa + "</p>" : "";
       let deneme = 0, ipucu = false, bitti = false;
       yaz('<a class="geri" href="' + geri + '">' + GERI + (id ? kac(k.ad) : "Büroya dön") + '</a><div class="cubuk" role="img" aria-label="Soru ' + (sonuc.length + 1) + " / " + top + '">' + Array.from({ length: top }, (_, i) => '<i class="' + (sonuc[i] === undefined ? "" : sonuc[i] ? "e" : "s") + '">' + C.iz + "</i>").join("") + "</div>" +
         '<div class="kagit sorgu">' + (id ? "" : '<p class="soluk kucuk-y">' + kac(kn.ad) + "</p>") + '<h1 class="soru" tabindex="-1">' + kac(q.s) + "</h1>" + window.Sekil(q.g) +
@@ -87,8 +88,8 @@
         b.disabled = true; b.dataset.d = g.dogru ? "d" : "y"; b.insertAdjacentHTML("beforeend", "<em>" + (g.dogru ? "Doğru" : "Yanlış") + "</em>");
         if (!g.dogru && g.bitti) { const d = [...$.querySelectorAll(".secenek")].find(x => sec[+x.dataset.i].dogru); d.dataset.d = "d"; d.insertAdjacentHTML("beforeend", "<em>Doğru cevap</em>"); }
         ip.hidden = true;
-        kutu.innerHTML = g.dogru ? konus("sevinc", "iyi", "<h3>" + (deneme === 1 ? "Doğru, harika iz sürdün!" : "Buldun!") + "</h3><p>" + bic(g.aciklama) + "</p>")
-          : konus("dusun", "", "<h3>" + (g.bitti ? "Birlikte çözelim" : "Bu iz yanlış yöne gidiyor") + "</h3><p>" + bic(g.aciklama) + "</p>" + (g.ipucu ? "<p><b>İpucu:</b> " + bic(g.ipucu) + "</p>" : "<p><b>Çözüm:</b> " + bic(g.cozum) + "</p>"));
+        kutu.innerHTML = g.dogru ? konus("sevinc", "iyi", "<h3>" + (deneme === 1 ? "Doğru, harika iz sürdün!" : "Buldun!") + "</h3><p>" + bic(g.aciklama) + "</p>" + kitapYeri)
+          : konus("dusun", "", "<h3>" + (g.bitti ? "Birlikte çözelim" : "Bu iz yanlış yöne gidiyor") + "</h3><p>" + bic(g.aciklama) + "</p>" + (g.ipucu ? "<p><b>İpucu:</b> " + bic(g.ipucu) + "</p>" : "<p><b>Çözüm:</b> " + bic(g.cozum) + "</p>" + kitapYeri));
         if (g.bitti) {
           bitti = true; $.querySelectorAll(".secenek").forEach(x => x.disabled = true);
           M.cevapIsle(kayit, q, { dogru: g.dogru, deneme, ipucu }, Date.now()); sakla(); sonuc.push(g.dogru && deneme === 1);
@@ -139,7 +140,7 @@
       (t ? '<div class="sira"><a class="dugme" href="#/tekrar">' + t + " soruyu tekrar et</a></div>" : "") +
       '<div class="kagit"><h2>Dosya dolabı</h2>' + Object.keys(DERSLER).map(d => { const k = dersK(d), n = k.filter(x => M.durum(kayit, x.id) === "tamam").length; return '<div class="olcek" data-ders="' + d + '"><p><span>' + DERSLER[d].ad + "</span><span>" + n + " / " + k.length + '</span></p><div><i style="width:' + n / k.length * 100 + '%"></i></div></div>'; }).join("") + "</div>" +
       (e.length ? '<h2>Açık dosyalar</h2><ul class="kagit diger">' + e.slice(0, 6).map(k => oneriSatir({ tur: "anlatim", konu: k.id, seviye: 1, neden: "Kolay anlatımdan başla." })).join("") + "</ul>" : "") +
-      '<div class="kagit"><h2>Uygulama hakkında</h2><p>Sherlock Holmes bu uygulamada önceden yazılmış bir karakterdir. Bu uygulama yapay zekâ kullanmaz. Açıklamalar, ipuçları ve öneriler önceden hazırlanmış kurallarla, yalnızca bu cihazda çalışır. Kayıtların hiçbir yere gönderilmez.</p><p style="margin-top:10px">Konu sırası MEB 5. sınıf ders kitaplarını izler; anlatım ve sorular özgündür. Her konunun altında kitaptaki sayfası yazar. MEB\'in resmî uygulaması değildir.</p></div>' + (saklanir ? "" : '<div class="donut"><p>Tarayıcın kayıt tutmaya izin vermiyor. Sayfayı kapatınca ilerlemen silinir.</p></div>') +
+      '<div class="kagit"><h2>Uygulama hakkında</h2><p>Sherlock Holmes bu uygulamada önceden yazılmış bir karakterdir. Bu uygulama yapay zekâ kullanmaz. Açıklamalar, ipuçları ve öneriler önceden hazırlanmış kurallarla, yalnızca bu cihazda çalışır. Kayıtların hiçbir yere gönderilmez.</p><p style="margin-top:10px">Konu sırası, kavramlar ve soru türleri MEB 5. sınıf ders kitaplarını izler. “Kitabınla birlikte” bölümü kitapta hangi sayfada ne yapacağını gösterir. Anlatım, sorular ve çizimler bu uygulama için yazıldı, kitaptan kopyalanmadı. MEB\'in resmî uygulaması değildir.</p></div>' + (saklanir ? "" : '<div class="donut"><p>Tarayıcın kayıt tutmaya izin vermiyor. Sayfayı kapatınca ilerlemen silinir.</p></div>') +
       (kayit.toplam ? '<div class="sira" id="sil"><button class="dugme ikinci">Kayıtlarımı sil</button></div>' : ""));
     const s = document.querySelector("#sil button"); if (s) s.onclick = () => {
       document.getElementById("sil").innerHTML = '<p style="flex:1 1 100%"><b>Bütün ilerlemen silinsin mi?</b> Bu işlem geri alınamaz.</p><button class="dugme ikinci" id="h">Vazgeç</button><button class="dugme" id="e" style="background:#a8321c">Evet, sil</button>';

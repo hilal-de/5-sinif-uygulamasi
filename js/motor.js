@@ -69,7 +69,7 @@
     };
   }
   function soruHazirla(ham, konu, no) {
-    return { id: konu.id + "-" + no, konu: konu.id, tur: "yazili", z: ham.z, s: ham.s, d: ham.d, y: ham.y, i: ham.i, a: ham.a, g: ham.g };
+    return { id: konu.id + "-" + no, konu: konu.id, tur: "yazili", z: ham.z, s: ham.s, d: ham.d, y: ham.y, i: ham.i, a: ham.a, g: ham.g, sayfa: ham.sayfa };
   }
   const yaziliSorular = konu => konu.sorular.map((s, i) => soruHazirla(s, konu, i));
 

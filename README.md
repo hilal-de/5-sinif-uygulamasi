@@ -43,6 +43,8 @@ konuEkle({
 });
 ```
 
+`icerik/50-kitapla.js` içindeki `kitapla("f21", [["10", "..."], ...], [[sayfa, 1, "Soru", ...]])` satırları “Kitabınla birlikte” bölümünü ve kitabın soru türlerindeki özgün soruları ekler. Her konuda en az 3 sayfa rehberi bulunur.
+
 Yeni kitap adı `icerik/00-temel.js` içindeki `DERSLER` listesine eklenir. Yeni dosya eklenirse `index.html` ve `sw.js` listelerine de yazılır. Her değişiklikte `sw.js` içindeki `SURUM` artırılır; yoksa telefonlar eski sürümü gösterir.
 
 Denetim: `node test/test.js`

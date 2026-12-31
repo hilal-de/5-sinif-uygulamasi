@@ -31,7 +31,7 @@ konuEkle({ id: "m2", ders: "mat", kitap: 1, sayfa: "26-28", unite: "Geometrik Ş
     return { s: "Yarıçapı " + y + " cm olan çemberin çapı kaç cm'dir?", d: String(c), y: yanlisSec(c, [[y, "Bu yarıçapın kendisi. Çap iki yarıçap uzunluğundadır."], [y + 2, "Yarıçapa 2 ekledin. 2 ile çarpman gerekirdi."], [c + 2, "Çarpma işlemini kontrol et."]], function (n) { return c + n; }), i: ["Çap, merkezin iki yanındaki iki yarıçaptan oluşur.", y + " + " + y + " kaç eder?"], a: "Çap = 2 × " + y + " = " + c + " cm." };
   } });
 
-konuEkle({ id: "m3", ders: "mat", kitap: 1, sayfa: "29-31, 46-56", unite: "Geometrik Şekiller", ad: "Doğruların birbirine göre durumu", on: ["m1"],
+konuEkle({ id: "m3", ders: "mat", kitap: 1, sayfa: "29-31, 45-56", unite: "Geometrik Şekiller", ad: "Doğruların birbirine göre durumu", on: ["m1"],
   anlat: {
     kolay: ["İki yol bir kavşakta buluşur: **kesişen doğrular**.", "Tren rayları hiç buluşmaz: **paralel doğrular**.", "Üst üste çizilen iki doğru: **çakışık doğrular**.", "Kesişirken tam köşe (90°) yapıyorlarsa **dik doğrular**dır. Pencerenin köşesi gibi."],
     orta: ["Ortak nokta sayısına bak: kesişen doğruların **bir**, paralel doğruların **sıfır**, çakışık doğruların **bütün** noktaları ortaktır.", "Dik doğrular ⊥, paralel doğrular // sembolüyle gösterilir.", "Bir noktadan bir doğruya dik çizilen doğru parçasına **dikme** denir. Dikme gönye ile çizilir ve en kısa yoldur."],
@@ -63,7 +63,7 @@ konuEkle({ id: "m4", ders: "mat", kitap: 1, sayfa: "39-53", unite: "Geometrik Ş
     return { s: a + "°'lik açının " + (tum ? "tümleri" : "bütünleri") + " kaç derecedir?", d: d + "°", y: yanlisSec(d + "°", [[(tum ? 180 - a : (a < 90 ? 90 - a : 360 - a)) + "°", tum ? "180°'ye tamamladın, bu bütünler açı olurdu. Tümler açılar 90° eder." : "Bütünler açıların toplamı 180°'dir. Başka bir sayıya tamamlamışsın."], [a + "°", "Bu verilen açının kendisi. Toplamı " + top + "° yapan diğer açıyı arıyoruz."], [(d + 10) + "°", "Çıkarma işleminde onluk bozmayı kontrol et."]], function (n) { return (d + n) + "°"; }), i: [tum ? "Tümler açılar bir dik açı oluşturur. Toplamları kaçtır?" : "Bütünler açılar düz bir çizgi oluşturur. Toplamları kaçtır?", top + " − " + a + " işlemini yap."], a: top + " − " + a + " = " + d + "°.", g: a < 180 ? ["aci", a] : undefined };
   } });
 
-konuEkle({ id: "m5", ders: "mat", kitap: 1, sayfa: "57-69", unite: "Geometrik Şekiller", ad: "Çokgenler ve elemanları", on: ["m1"],
+konuEkle({ id: "m5", ders: "mat", kitap: 1, sayfa: "57-70", unite: "Geometrik Şekiller", ad: "Çokgenler ve elemanları", on: ["m1"],
   anlat: {
     kolay: ["Doğru parçalarının uç uca birleşmesiyle oluşan kapalı şekle **çokgen** denir.", "3 kenarlı üçgen, 4 kenarlı dörtgen, 5 kenarlı beşgen, 6 kenarlı altıgen.", "Kenarların birleştiği yere **köşe** denir."],
     orta: ["Bir çokgende kenar, köşe ve iç açı sayısı **eşittir**.", "Çokgene ad verirken bir köşeden başla ve sırayla ilerle: ABCD dörtgeni. Köşe atlanmaz.", "Komşu olmayan iki köşeyi birleştiren doğru parçasına **köşegen** denir."],
@@ -212,7 +212,7 @@ konuEkle({ id: "m12", ders: "mat", kitap: 2, sayfa: "17-32", unite: "Kesirler", 
     return { s: a + "/" + q + " kesrinin yüzde gösterimi hangisidir?", d: "%" + y, y: yanlisSec("%" + y, [["%" + a, "Payı olduğu gibi yazdın. Önce paydayı 100 yapmalısın."], ["%" + (a * 10), "Payı 10 ile çarptın. Payda kaçla çarpılınca 100 oluyor?"], ["%" + (100 - y), "Bu, geri kalan kısmın yüzdesi."]], function (n) { return "%" + (y + n); }), i: ["Paydayı 100 yapmak için " + q + "'yi kaçla çarpmalısın?".replace("'yi", " sayısını"), "Payı da aynı sayıyla (" + (100 / q) + ") çarp."], a: a + "/" + q + " = " + y + "/100 = %" + y + "." };
   } });
 
-konuEkle({ id: "m13", ders: "mat", kitap: 2, sayfa: "35-49", unite: "Kesirler", ad: "Kesirleri karşılaştırma", on: ["m12"],
+konuEkle({ id: "m13", ders: "mat", kitap: 2, sayfa: "34-49", unite: "Kesirler", ad: "Kesirleri karşılaştırma", on: ["m12"],
   anlat: {
     kolay: ["Aynı boy iki pastayı düşün. Parçalar aynı boydaysa (**paydalar eşit**) çok parça yiyen çok yer: 5/8 > 3/8.", "Parça sayısı aynıysa (**paylar eşit**) parçası büyük olan çok yer. Pasta az dilime bölünürse dilim büyük olur: 3/8 > 3/10."],
     orta: ["Paydalar eşitse **payı büyük** olan büyüktür. Paylar eşitse **paydası küçük** olan büyüktür.", "İkisi de farklıysa genişleterek paydaları eşitle: 2/3 ile 3/4 → 8/12 ile 9/12. Demek ki 3/4 büyük.", "Ondalıkları karşılaştırırken basamakları eşitle: 0,5 = 0,50 < 0,58."],

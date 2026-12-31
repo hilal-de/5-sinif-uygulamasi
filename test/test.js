@@ -20,6 +20,10 @@ for (const k of K) {
   for (const s of ["kolay", "orta", "ileri"]) if (!k.anlat[s] || k.anlat[s].length < 2) h(k.id, "anlatım " + s);
   if (!k.ornek.length || k.kavram.length < 4 || k.etkinlik.adim.length < 3) h(k.id, "örnek/kavram/etkinlik");
   if (new Set(k.kavram.map(v => v[1])).size !== k.kavram.length || new Set(k.kavram.map(v => v[0])).size !== k.kavram.length) h(k.id, "aynı kavram");
+  { const A = k.sayfa.split(", ").map(x => x.split("-").map(Number)), ic = n => A.some(a => n >= a[0] && n <= a[1]);
+    if (!k.kitapta || k.kitapta.length < 3) h(k.id, "kitapta bölümü eksik");
+    for (const x of k.kitapta || []) if (!/^\d+(-\d+)?$/.test(x[0]) || !x[0].split("-").map(Number).every(ic) || x[1].length < 20) h(k.id, "kitapta sayfa " + x[0]);
+    for (const s of k.sorular) if (s.sayfa && !ic(s.sayfa)) h(k.id, "soru sayfası " + s.sayfa); }
   if (k.sorular.length < (k.uret ? 2 : 3)) h(k.id, "az soru");
   M.yaziliSorular(k).forEach(q => soruDenet(q.id, q));
   const r = M.rastgele(7); for (let i = 0; i < 40; i++) soruDenet(k.id + "-k", M.kavramSorusu(k, r));

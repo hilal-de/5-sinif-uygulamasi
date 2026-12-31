@@ -101,3 +101,4 @@ nav#alt a{flex:0 1 180px;min-height:62px;display:flex;flex-direction:column;alig
 [data-ders=sos] :is(.kagit,.donut,.balon),:is(.kagit,.donut,.balon) [data-ders=sos],:is(.kagit,.donut,.balon)[data-ders=sos]{--ton:#962e33;--acik:#f8dfd2}
 [data-ders=ing] :is(.kagit,.donut,.balon),:is(.kagit,.donut,.balon) [data-ders=ing],:is(.kagit,.donut,.balon)[data-ders=ing]{--ton:#653380;--acik:#ecdff0}
 }
+.kitapla ol{list-style:none;padding:0;margin-top:8px}.kitapla li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:4px 12px;padding:10px 0;border-top:1px solid var(--cizgi)}.kitapla li b{color:var(--ton)}
