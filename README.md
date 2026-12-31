@@ -3,6 +3,7 @@
 Matematik, Fen Bilimleri, Sosyal Bilgiler ve İngilizce için telefonda çalışan, ücretsiz öğretim uygulaması.
 
 - Sherlock Holmes temalı: her konu bir vaka, tekrar bekleyen sorular açık dosya, öğrenilen konular çözülmüş vakadır. Çizimler bu uygulama için özgün yapıldı (`js/cizim.js`).
+- Laboratuvar: Fen Bilimleri kitaplarına dayanan, ekranda yapılan 15 deney (tahmin et, dene, yorumla, sonuç). Deneyler `js/laboratuvar-deneyler.js`, ekranlar `js/laboratuvar.js` içindedir.
 - **Yapay zekâ servisi, API, abonelik veya ücret yok.** Öğretim sistemi uygulamanın içindeki kurallarla çalışır.
 - Kayıtlar yalnızca kullanılan cihazda tutulur, hiçbir yere gönderilmez. Bir kez açıldıktan sonra internetsiz de çalışır.
 - 65 konu: her birinde üç düzeyli anlatım, örnek, kavram kartları, evde yapılacak etkinlik ve sorular.
