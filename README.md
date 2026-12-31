@@ -26,7 +26,7 @@ Uygulama serbest yazılan soruları cevaplayamaz; hazırlanmış konu ve sorular
 
 ## Kaynaklar
 
-Konu sırası, kavramlar ve sayfa numaraları MEB 5. sınıf ders kitaplarını izler (Matematik 1-2, Fen Bilimleri 1-2, Sosyal Bilgiler 1-2, İngilizce). Kitap metinleri, soruları ve görselleri bu depoda **yoktur**; anlatım, soru ve çizimler özgündür. Başlık yazı tipi Abril Fatface, SIL Açık Yazı Tipi Lisansı ile kullanılır (`yazi/LISANS.txt`). MEB'in resmî uygulaması değildir.
+Konu sırası, kavramlar ve sayfa numaraları MEB 5. sınıf ders kitaplarını izler (Matematik 1-2, Fen Bilimleri 1-2, Sosyal Bilgiler 1-2, İngilizce). Kitap metinleri, soruları ve görselleri bu depoda **yoktur**; anlatım, soru ve çizimler özgündür. Alegreya ve Alegreya Sans yazı tipleri SIL Açık Yazı Tipi Lisansı ile kullanılır (`yazi/LISANS.txt`). MEB'in resmî uygulaması değildir.
 
 ## Yeni konu veya kitap ekleme
 
