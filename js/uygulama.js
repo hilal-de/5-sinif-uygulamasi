@@ -17,7 +17,7 @@
   const konus = (yuz, sinif, ic) => '<div class="donut ' + sinif + '">' + C.yuz(yuz) + "<div>" + ic + "</div></div>";
   let ses = null;                                 // yalnız cihazda yüklü İngilizce ses kullanılır
   function sesBul() { try { ses = speechSynthesis.getVoices().filter(v => v.localService && /^en/i.test(v.lang)).sort((a, b) => /GB/i.test(b.lang) - /GB/i.test(a.lang))[0] || null; } catch (e) { ses = null; } }
-  sesBul(); try { speechSynthesis.addEventListener("voiceschanged", sesBul); } catch (e) { /* ses desteği yok */ }
+  sesBul(); try { speechSynthesis.addEventListener("voiceschanged", () => { const v = ses; sesBul(); if (!v && ses && scrollY < 5 && /^#\/konu\/i/.test(location.hash)) git(); }); } catch (e) { /* ses desteği yok */ }
   function oku(m) { if (!ses) return; const u = new SpeechSynthesisUtterance(m); u.voice = ses; u.lang = ses.lang; u.rate = 0.85; speechSynthesis.cancel(); speechSynthesis.speak(u); }
 
   function yaz(html, ders) { $.innerHTML = html; if (ders) $.dataset.ders = ders; else delete $.dataset.ders; }
@@ -62,7 +62,7 @@
     $.querySelectorAll("[data-sv]").forEach(b => b.onclick = () => anlat(+b.dataset.sv));
     $.querySelectorAll("[data-coz]").forEach(b => b.onclick = () => { b.nextElementSibling.hidden = false; b.remove(); });
     $.querySelectorAll("[data-oku]").forEach(b => b.onclick = () => oku(b.dataset.oku));
-    if (!kk.okundu) { M.konuAc(kayit, id).okundu = true; sakla(); }
+    if (!etk) { M.anlatimOkundu(kayit, id, Date.now()); sakla(); }
     if (etk) document.getElementById("etkinlik").scrollIntoView();
   }
 
@@ -83,7 +83,7 @@
       ip.onclick = () => { ipucu = true; kutu.innerHTML = konus("dusun", "ip", "<h3>İpucu</h3><p>" + bic(q.i[Math.min(deneme, q.i.length - 1)]) + "</p>"); ip.hidden = true; };
       $.querySelectorAll(".secenek").forEach(b => b.onclick = () => {
         if (bitti) return; deneme++;
-        const g = M.geriBildirim(q, sec[+b.dataset.i].m, deneme);
+        const g = M.geriBildirim(q, sec[+b.dataset.i].m, deneme, ipucu);
         b.disabled = true; b.dataset.d = g.dogru ? "d" : "y"; b.insertAdjacentHTML("beforeend", "<em>" + (g.dogru ? "Doğru" : "Yanlış") + "</em>");
         if (!g.dogru && g.bitti) { const d = [...$.querySelectorAll(".secenek")].find(x => sec[+x.dataset.i].dogru); d.dataset.d = "d"; d.insertAdjacentHTML("beforeend", "<em>Doğru cevap</em>"); }
         ip.hidden = true;
@@ -103,12 +103,12 @@
       const n = sonuc.filter(Boolean).length, sv = id && M.seviye(kayit, id), p = id && M.konuKaydi(kayit, id).puan;
       const o = M.oneriler(kayit, ICERIK, Date.now()).filter(x => x.tur !== "tekrar"), ilgili = o.filter(x => x.konu === id || (k && (k.on || []).includes(x.konu)));
       const l = (ilgili.length ? ilgili : o).slice(0, 3);
-      const bitti = id && M.durum(kayit, id) === "tamam";
-      yaz('<div class="kagit son-d">' + (bitti ? '<p class="damga">Vaka çözüldü</p>' : C.yuz(n * 2 >= top ? "sevinc" : "dusun")) + "<h1>" + n + " / " + top + " soruyu ilk denemede bildin</h1><p style=\"margin-top:10px\">" + (!id ? "Bilemediklerin yarın yeniden karşına çıkacak." : p >= 0.8 ? bitti ? "Bu konuyu iyi biliyorsun. Sorular artık ileri düzeyde gelecek." : "Çok iyi iz sürüyorsun. Birkaç soru daha çöz, vaka kapansın." : p >= 0.5 ? "İyi gidiyorsun. Birkaç soru daha çözersen vaka çözülecek." : "Bu dosya açık kalsın. Aşağıdakiler çözmene yardım edecek.") + "</p>" +
+      const bitti = id && M.durum(kayit, id) === "tamam", kalan = id ? 0 : M.tekrarlar(kayit, ICERIK, Date.now()).length;
+      yaz('<div class="kagit son-d">' + (bitti ? '<p class="damga">Vaka çözüldü</p>' : C.yuz(n * 2 >= top ? "sevinc" : "dusun")) + "<h1>" + n + " / " + top + " soruyu ilk denemede bildin</h1><p style=\"margin-top:10px\">" + (!id ? (n === top ? "Hepsini hatırladın! " : "Bilemediklerin yarın yeniden karşına çıkacak. ") + (kalan ? "Bekleyen " + kalan + " soru daha var." : "Bugünlük bekleyen soru kalmadı.") : p >= 0.8 ? bitti ? "Bu konuyu iyi biliyorsun. Sorular artık ileri düzeyde gelecek." : "Çok iyi iz sürüyorsun. Birkaç soru daha çöz, vaka kapansın." : p >= 0.5 ? "İyi gidiyorsun. Birkaç soru daha çözersen vaka çözülecek." : "Bu dosya açık kalsın. Aşağıdakiler çözmene yardım edecek.") + "</p>" +
         (id ? '<p class="soluk kucuk-y" style="margin-top:6px">Şu anki düzeyin: ' + M.SEVIYE[sv] + (p > bas + 0.05 && bas ? ", yükseliyor" : "") + "</p>" : "") + "</div>" +
         (l.length ? "<h2>Şimdi hangi ize bakalım?</h2><ul class=\"kagit diger\">" + l.map(oneriSatir).join("") + "</ul>" : "") +
-        '<div class="sira">' + (id ? '<button class="dugme" id="yine">6 soru daha çöz</button>' : "") + '<a class="dugme ikinci" href="' + (id ? "#/ders/" + k.ders : "#/") + '">' + (id ? "Vakalara dön" : "Büroya dön") + "</a></div>", k && k.ders);
-      if (id) document.getElementById("yine").onclick = () => soruEkrani(id);
+        '<div class="sira">' + (id ? '<button class="dugme" id="yine">6 soru daha çöz</button>' : kalan ? '<button class="dugme" id="yine">Tekrara devam et</button>' : "") + '<a class="dugme ikinci" href="' + (id ? "#/ders/" + k.ders : "#/") + '">' + (id ? "Vakalara dön" : "Büroya dön") + "</a></div>", k && k.ders);
+      if (id || kalan) document.getElementById("yine").onclick = () => soruEkrani(id);
       scrollTo(0, 0); $.focus({ preventScroll: true });
     }
     sor();
@@ -155,6 +155,17 @@
     const m = [["#/", "Büro", "M4 11l8-7 8 7v9h-5v-6H9v6H4z"], ["#/tekrar", "Açık dosyalar", "M3 19V6h6l2 3h10v10zM3 13h18"], ["#/gelisim", "Rütbem", "M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z"]];
     document.getElementById("alt").innerHTML = m.map(x => '<a href="' + x[0] + '"' + ((e === "tekrar" ? 1 : e === "gelisim" ? 2 : 0) === m.indexOf(x) ? ' aria-current="page"' : "") + ">" + ik(x[2]) + x[1] + "</a>").join("");
   }
-  addEventListener("hashchange", git); git();
-  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => { /* çevrimdışı kopya olmadan da çalışır */ });
+  // Aynı adrese giden bağlantı hashchange üretmez; ekranı biz yenileriz. "İçeriğe geç" ise ekran değiştirmez.
+  document.addEventListener("click", e => {
+    const a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a) return;
+    if (a.classList.contains("atla")) { e.preventDefault(); $.focus(); } else if (a.hash === location.hash || (a.hash === "#/" && !location.hash)) { e.preventDefault(); git(); }
+  });
+  addEventListener("hashchange", () => { if (yeniSurum) location.reload(); else git(); });
+  /* Yeni sürüm inince ekran yenilenir. Soru veya kart çözülüyorsa bir sonraki ekrana geçiş beklenir. */
+  let yeniSurum = false; git();
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+    const sw = navigator.serviceWorker, eski = !!sw.controller;
+    sw.addEventListener("controllerchange", () => { if (!eski || yeniSurum) return; yeniSurum = true; if (!/^#\/(soru|tekrar|kart)/.test(location.hash)) location.reload(); });
+    sw.register("sw.js", { updateViaCache: "none" }).then(k => document.addEventListener("visibilitychange", () => { if (!document.hidden) k.update().catch(() => { /* çevrimdışı */ }); })).catch(() => { /* çevrimdışı kopya olmadan da çalışır */ });
+  }
 })();

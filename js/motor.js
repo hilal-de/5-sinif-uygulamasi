@@ -27,7 +27,7 @@
 
   // ---- öğrenci kaydı
   const bosKayit = () => ({ surum: 1, ad: "", konular: {}, yanlislar: {}, gunler: [], toplam: 0 });
-  const bosKonu = () => ({ puan: 0, cevap: 0, dogru: 0, seri: 0, gorulen: [], son: 0, okundu: false, kart: 0 });
+  const bosKonu = () => ({ puan: 0, cevap: 0, dogru: 0, seri: 0, gorulen: [], son: 0, okuma: 0, okundu: false, kart: 0 });
   const konuKaydi = (kayit, id) => kayit.konular[id] || bosKonu();
   function konuAc(kayit, id) { return kayit.konular[id] || (kayit.konular[id] = bosKonu()); }
 
@@ -46,6 +46,12 @@
 
   /* Kural 2: Soru seçimi. Önce tekrar zamanı gelen yanlışlar, sonra seviyeye uygun görülmemiş
      sorular, ardından üretilen sorular. */
+  function basIpucu(dogru, digerleri) {             // ipucu tek bir seçeneğe uysun
+    const k = m => m.toLocaleLowerCase("tr"), uyan = n => digerleri.some(x => k(x).startsWith(k(dogru.slice(0, n)))), ilk = dogru.length > 5 ? 2 : 1;
+    let n = ilk;
+    while (n < dogru.length - 1 && (uyan(n) || dogru[n - 1] === " ")) n++;
+    return uyan(n) ? "Doğru cevap “" + dogru.slice(0, ilk) + "…” diye başlıyor ve " + dogru.replace(/ /g, "").length + " harfli." : "Doğru cevap “" + dogru.slice(0, n) + "…” diye başlıyor.";
+  }
   function kavramSorusu(konu, r) {
     const k = konu.kavram;
     if (!k || k.length < 4) return null;
@@ -58,7 +64,7 @@
       d: d[0],
       y: digerleri.map(o => [o[0], ing ? "“" + o[0] + "” sözcüğü “" + o[1] + "” demektir." : o[0] + " başka bir şeydir: " + o[1]]),
       i: [ing ? "Kavram kartlarında bu sözcüğü görmüştün. Seçenekleri tek tek Türkçeye çevirmeyi dene." : "Tanımdaki en önemli sözcüğü bul, sonra seçenekleri onunla karşılaştır.",
-        "Doğru cevap “" + d[0].slice(0, d[0].length > 5 ? 2 : 1) + "…” diye başlıyor."],
+        basIpucu(d[0], digerleri.map(o => o[0]))],
       a: ing ? d[0] + ": " + d[1] : d[0] + ": " + d[1]
     };
   }
@@ -71,7 +77,8 @@
     const kavramVar = konu.kavram && konu.kavram.length >= 4;
     if (konu.uret && !(kavramVar && r() < 0.35)) {
       const u = konu.uret(sv, r, { tam, sec, karistir });
-      return Object.assign({ id: konu.id + "-u", konu: konu.id, tur: "uretilen", z: sv }, u);
+      // Kimlik sorunun kendisinden gelir; aynı soru bir oturumda iki kez sorulmaz.
+      return Object.assign({ id: konu.id + "-u:" + u.s + "|" + u.d, konu: konu.id, tur: "uretilen", z: sv }, u);
     }
     return kavramSorusu(konu, r);
   }
@@ -90,7 +97,7 @@
   }
   function benzersizUret(konu, sv, r, gecmis) {
     let q;
-    for (let i = 0; i < 12; i++) { q = uretilenSoru(konu, sv, r); if (q.tur !== "kavram" || !gecmis.includes(q.id)) break; }
+    for (let i = 0; i < 40; i++) { q = uretilenSoru(konu, sv, r); if (!gecmis.includes(q.id)) break; }
     return q;
   }
   function secenekler(soru, r) {
@@ -99,12 +106,17 @@
 
   /* Kural 3: Yanlışa göre geri bildirim. 1. yanlış: seçilen seçeneğe özel açıklama + 1. ipucu.
      2. yanlış: o seçeneğin açıklaması + 2. ipucu. 3. yanlış: çözüm gösterilir. */
-  function geriBildirim(soru, secilen, deneme) {
+  function geriBildirim(soru, secilen, deneme, ipucuGoruldu) {
     if (String(secilen) === String(soru.d)) return { dogru: true, bitti: true, aciklama: soru.a, ipucu: null };
     const y = soru.y.find(v => String(v[0]) === String(secilen));
     const bitti = deneme >= 3;
-    return { dogru: false, bitti, aciklama: y ? y[1] : "", ipucu: bitti ? null : soru.i[Math.min(deneme, soru.i.length) - 1], cozum: bitti ? soru.a : null };
+    return { dogru: false, bitti, aciklama: y ? y[1] : "", ipucu: bitti ? null : soru.i[Math.min(deneme + (ipucuGoruldu ? 1 : 0), soru.i.length) - 1], cozum: bitti ? soru.a : null };
   }
+
+  /* "Yarın" takvim günüdür: akşam yanlış yapılan soru ertesi sabah da tekrar listesinde olur. */
+  function gunSonra(simdi, gun) { const d = new Date(simdi); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + gun); return d.getTime(); }
+
+  function anlatimOkundu(kayit, id, simdi) { const k = konuAc(kayit, id); k.okundu = true; k.okuma = simdi; return k; }
 
   /* Kural 4: Kayıt. İlk denemede doğru = 1, ikinci denemede 0,5, sonrası 0. İpucu istemek 0,25 düşürür. */
   function cevapIsle(kayit, soru, sonuc, simdi) {
@@ -118,10 +130,10 @@
     if (soru.tur === "yazili" && !k.gorulen.includes(soru.id)) k.gorulen.push(soru.id);
     if (soru.tur !== "uretilen") {                  // aralıklı tekrar listesi
       const v = kayit.yanlislar[soru.id];
-      if (!ilkte) kayit.yanlislar[soru.id] = { konu: soru.konu, adim: 0, zaman: simdi + ARALIK[0] * GUN, sayi: (v ? v.sayi : 0) + 1 };
+      if (!ilkte) kayit.yanlislar[soru.id] = { konu: soru.konu, adim: 0, zaman: gunSonra(simdi, ARALIK[0]), sayi: (v ? v.sayi : 0) + 1 };
       else if (v && simdi >= v.zaman) {
         v.adim++;
-        if (v.adim >= ARALIK.length) delete kayit.yanlislar[soru.id]; else v.zaman = simdi + ARALIK[v.adim] * GUN;
+        if (v.adim >= ARALIK.length) delete kayit.yanlislar[soru.id]; else v.zaman = gunSonra(simdi, ARALIK[v.adim]);
       }
     }
     const g = gunAdi(simdi);
@@ -160,15 +172,23 @@
       .sort((a, b) => konuKaydi(kayit, a.id).puan - konuKaydi(kayit, b.id).puan);
     for (const k of calisilan) {
       const kk = konuKaydi(kayit, k.id);
-      if (kk.puan >= 0.8) continue;
+      if (kk.puan >= 0.8) {                       // az soruyla yüksek puan: konu henüz öğrenildi sayılmaz
+        if (kk.cevap < 4) ekle({ tur: "soru", konu: k.id, neden: "İyi başladın. Birkaç soru daha çözüp konuyu tamamla." });
+        continue;
+      }
       if (kk.puan < 0.5) {
         const on = (k.on || []).map(bul).find(o => o && konuKaydi(kayit, o.id).puan < 0.6);
-        if (on) ekle({ tur: "anlatim", konu: on.id, seviye: 1, neden: "“" + k.ad + "” konusu buna dayanıyor. Önce burayı sağlamlaştıralım." });
-        ekle({ tur: "anlatim", konu: k.id, seviye: 1, neden: "Bu konuda soruların çoğunda zorlandın. Kolay anlatımla yeniden bakalım." });
+        const onk = on && konuKaydi(kayit, on.id);
+        if (on && onk.okuma > onk.son) ekle({ tur: "soru", konu: on.id, neden: "Anlatımını okudun. Şimdi kendini dene." });
+        else if (on) ekle({ tur: "anlatim", konu: on.id, seviye: 1, neden: "“" + k.ad + "” konusu buna dayanıyor. Önce burayı sağlamlaştıralım." });
+        if (kk.okuma > kk.son) ekle({ tur: "soru", konu: k.id, neden: "Anlatıma yeniden baktın. Şimdi sorularla dene." });
+        else ekle({ tur: "anlatim", konu: k.id, seviye: 1, neden: "Bu konuda soruların çoğunda zorlandın. Kolay anlatımla yeniden bakalım." });
         ekle({ tur: "kart", konu: k.id, neden: "Kavramları eşleştirmek yanlışlarını azaltır." });
         ekle({ tur: "etkinlik", konu: k.id, neden: "Elinle yaparak öğrenmek bu konuda işe yarar." });
       } else ekle({ tur: "soru", konu: k.id, neden: "Neredeyse oldu. Birkaç soruyla pekiştir." });
     }
+    const yarim = konular.find(k => konuKaydi(kayit, k.id).cevap === 1);
+    if (yarim) ekle({ tur: "soru", konu: yarim.id, neden: "Bu konuya başlamıştın. Kaldığın yerden sürdür." });
     const okunan = konular.find(k => { const x = konuKaydi(kayit, k.id); return x.okundu && !x.cevap; });
     if (okunan) ekle({ tur: "soru", konu: okunan.id, neden: "Anlatımını okudun. Şimdi kendini dene." });
     const son = konular.filter(k => konuKaydi(kayit, k.id).son).sort((a, b) => konuKaydi(kayit, b.id).son - konuKaydi(kayit, a.id).son)[0];
@@ -200,7 +220,7 @@
     } catch (e) { return bosKayit(); }
   }
 
-  const M = { rastgele, karistir, tam, sec, bosKayit, konuKaydi, konuAc, seviye, durum, kavramSorusu, yaziliSorular, uretilenSoru, soruSec, secenekler,
+  const M = { rastgele, karistir, tam, sec, bosKayit, konuKaydi, konuAc, anlatimOkundu, seviye, durum, kavramSorusu, yaziliSorular, uretilenSoru, soruSec, secenekler,
     geriBildirim, cevapIsle, gunSerisi, soruBul, tekrarlar, oneriler, eksikler, kayitOku, SEVIYE, GUN };
   if (typeof module !== "undefined" && module.exports) module.exports = M; else kok.Motor = M;
 })(typeof self !== "undefined" ? self : this);

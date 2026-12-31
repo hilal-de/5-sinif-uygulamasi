@@ -52,6 +52,16 @@ assert.strictEqual(M.tekrarlar(ky, K, t0).length, 0); let t = t0; for (const gun
 assert.deepStrictEqual(M.kayitOku("bozuk{"), M.bosKayit()); assert.strictEqual(M.kayitOku(JSON.stringify(ky)).toplam, ky.toplam);
 for (const k of K) { const r = M.rastgele(3), kk = M.bosKayit(), gec = []; for (let i = 0; i < 12; i++) { const s = M.soruSec(kk, k, r, gec); assert(s, k.id); assert(M.secenekler(s, r).filter(x => x.dogru).length === 1); gec.push(s.id); M.cevapIsle(kk, s, { dogru: i % 2 === 0, deneme: i % 2 ? 3 : 1 }, t0); } for (const id in kk.yanlislar) assert(M.soruBul(K, id), id); }
 
+/* Deneme sırasında bulunan hatalar */
+assert.strictEqual(M.geriBildirim(q, q.y[0][0], 1, true).ipucu, q.i[1], "istenen ipucu yanlıştan sonra yinelenmemeli");
+{ const aksam = new Date(2026, 0, 5, 20).getTime(), sabah = new Date(2026, 0, 6, 8).getTime(), kk = M.bosKayit(); M.cevapIsle(kk, q, { dogru: false, deneme: 3 }, aksam); assert.strictEqual(M.tekrarlar(kk, K, aksam + 36e5).length, 0); assert.strictEqual(M.tekrarlar(kk, K, sabah).length, 1, "akşamki yanlış ertesi sabah tekrar edilmeli"); }
+{ const kk = M.bosKayit(); for (let i = 0; i < 3; i++) M.cevapIsle(kk, q, { dogru: true, deneme: 1 }, t0); assert(M.oneriler(kk, K, t0).some(x => x.konu === "m13" && x.tur === "soru"), "yarım kalan konu önerilmeli"); }
+{ const kk = M.bosKayit(); M.cevapIsle(kk, q, { dogru: true, deneme: 1 }, t0); assert(M.oneriler(kk, K, t0).some(x => x.konu === "m13" && x.tur === "soru"), "tek soruda bırakılan konu önerilmeli"); }
+{ const kk = M.bosKayit(); for (let i = 0; i < 3; i++) M.cevapIsle(kk, q, { dogru: false, deneme: 3 }, t0); M.anlatimOkundu(kk, "m12", t0 + 1); M.anlatimOkundu(kk, "m13", t0 + 1); const x = M.oneriler(kk, K, t0 + 2); assert(x[0].konu === "m12" && x[0].tur === "soru" && x.some(v => v.konu === "m13" && v.tur === "soru"), "okunan anlatım yeniden önerilmemeli"); }
+for (const k of K) { const r = M.rastgele(11); for (let t = 0; t < 40; t++) { const kk = M.bosKayit(), gec = []; for (let i = 0; i < 6; i++) { const s = M.soruSec(kk, k, r, gec); assert(!gec.includes(s.id), "oturumda aynı soru: " + s.id); gec.push(s.id); if (s.tur === "kavram" && !s.i[1].includes(" harfli")) { const b = s.i[1].match(/“(.*)…”/)[1].toLocaleLowerCase("tr"); assert(!s.y.some(y => y[0].toLocaleLowerCase("tr").startsWith(b)), s.id + " ipucu iki seçeneğe uyuyor: " + b); } M.cevapIsle(kk, s, { dogru: t % 2 === 0, deneme: 1 }, t0); } } }
+
+{ const css = fs.readFileSync(kok + "/css/stil.css", "utf8"), [yeni, eski] = css.split("@supports not (color:light-dark"); for (const x of yeni.matchAll(/(--[\w-]+):light-dark\(([^,]+),([^)]+)\)/g)) assert(eski.includes(x[1] + ":" + x[2]) && eski.includes(x[1] + ":" + x[3]), "eski telefon rengi eksik: " + x[0]); }
+
 /* Dış bağlantı ve çevrimdışı listesi */
 const js = fs.readdirSync(kok + "/js").map(f => "js/" + f), ic = fs.readdirSync(kok + "/icerik").map(f => "icerik/" + f);
 for (const f of ["index.html", "sw.js", "css/stil.css", ...js, ...ic]) assert(!/https?:\/\/|XMLHttpRequest|WebSocket|sendBeacon/.test(fs.readFileSync(kok + "/" + f, "utf8")), f + " dış adres içeriyor");

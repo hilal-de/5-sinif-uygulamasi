@@ -60,7 +60,7 @@ li:last-child>.satir{border-bottom:0}.satir>span:nth-child(2){flex:1;min-width:0
 .sekil .bos{fill:var(--yuzey);stroke:var(--murekkep);stroke-width:2}.sekil .dolu{fill:var(--ton);stroke:var(--murekkep);stroke-width:1.2}.sekil .ok{fill:var(--murekkep)}
 .sekil .gece{fill:#2c3557}.sekil .isikli{fill:#ffe28a}.sekil .duvar{fill:#7dbb6a;stroke:var(--murekkep);stroke-width:1.5}.sekil .su{fill:#8fc9ee;stroke:var(--murekkep);stroke-width:1.2}.sekil .yesil{fill:#3f9a45;stroke:var(--murekkep);stroke-width:1}
 .ornek{margin-top:22px;background:var(--acik);border-radius:6px;padding:16px}.ornek p+button,.ornek p+p{margin-top:10px}
-.terim{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr) auto;gap:4px 12px;margin:0;align-items:center}.terim dt{font-weight:800;color:var(--ton)}.terim dd{margin:0;grid-column:2}.terim>div{display:contents}.terim .cz{grid-column:1/-1;border-bottom:1px solid var(--cizgi);margin:4px 0}
+.terim{display:grid;grid-template-columns:minmax(min-content,2fr) minmax(0,3fr) auto;gap:4px 12px;margin:0;align-items:center}.terim dt{font-weight:800;color:var(--ton)}.terim dd{margin:0;grid-column:2}.terim>div{display:contents}.terim .cz{grid-column:1/-1;border-bottom:1px solid var(--cizgi);margin:4px 0}
 .dinle{grid-column:3;width:44px;height:44px;border:0;border-radius:12px;background:var(--acik);color:var(--ton);display:grid;place-items:center}.dinle svg{width:22px;height:22px}
 ol.adim{padding-left:26px}ol.adim li{padding:6px 0 6px 4px}ol.adim li::marker{font-weight:800;color:var(--ton)}
 .kaynak{margin-top:28px;font-size:15px;color:var(--soluk)}
@@ -88,3 +88,16 @@ ol.adim{padding-left:26px}ol.adim li{padding:6px 0 6px 4px}ol.adim li::marker{fo
 nav#alt{position:fixed;inset:auto 0 0;background:var(--yuzey);border-top:3px solid #e0b04a;display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
 nav#alt a{flex:0 1 180px;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-decoration:none;font-size:14px;font-weight:700;color:var(--soluk)}nav#alt svg{width:25px;height:25px}nav#alt a[aria-current]{color:var(--ton)}
 @media(prefers-reduced-motion:no-preference){.donut{animation:gel .22s ease-out}@keyframes gel{from{transform:translateY(8px);opacity:0}}.dugme:active,.secenek:active,.kart:active{transform:scale(.98)}}
+/* light-dark() bilmeyen eski telefonlar (iOS 17.4 ve öncesi) için aynı renkler. Yukarıdaki renkler değişirse burası da değişmeli; test/test.js denetler. */
+@supports not (color:light-dark(#000,#fff)){
+:root{--yuzey:#174448;--murekkep:#f6f1e2;--soluk:#b9d0c8;--cizgi:#3a686a;--iyi:#8fe3b6;--kotu:#ffb3ae;--ton:#ffd876;--acik:#26595c}
+[data-ders=mat]{--ton:#a9cdff;--acik:#26595c}
+[data-ders=fen]{--ton:#c3e58a;--acik:#26595c}
+[data-ders=sos]{--ton:#ffb6ab;--acik:#26595c}
+[data-ders=ing]{--ton:#e0b7f3;--acik:#26595c}
+:is(.kagit,.donut,.balon){--yuzey:#fffdf6;--murekkep:#241d18;--soluk:#62564a;--cizgi:#d9ccaa;--iyi:#176242;--kotu:#9c2436;--ton:#8f2435;--acik:#f4e3bd}
+[data-ders=mat] :is(.kagit,.donut,.balon),:is(.kagit,.donut,.balon) [data-ders=mat],:is(.kagit,.donut,.balon)[data-ders=mat]{--ton:#214f8c;--acik:#dde8f3}
+[data-ders=fen] :is(.kagit,.donut,.balon),:is(.kagit,.donut,.balon) [data-ders=fen],:is(.kagit,.donut,.balon)[data-ders=fen]{--ton:#40630f;--acik:#e6edcb}
+[data-ders=sos] :is(.kagit,.donut,.balon),:is(.kagit,.donut,.balon) [data-ders=sos],:is(.kagit,.donut,.balon)[data-ders=sos]{--ton:#962e33;--acik:#f8dfd2}
+[data-ders=ing] :is(.kagit,.donut,.balon),:is(.kagit,.donut,.balon) [data-ders=ing],:is(.kagit,.donut,.balon)[data-ders=ing]{--ton:#653380;--acik:#ecdff0}
+}
