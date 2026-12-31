@@ -1,7 +1,8 @@
-# 5. Sınıf Çalışma Arkadaşım
+# 5. Sınıf Dedektif Bürosu
 
 Matematik, Fen Bilimleri, Sosyal Bilgiler ve İngilizce için telefonda çalışan, ücretsiz öğretim uygulaması.
 
+- Sherlock Holmes temalı: her konu bir vaka, tekrar bekleyen sorular açık dosya, öğrenilen konular çözülmüş vakadır. Çizimler bu uygulama için özgün yapıldı (`js/cizim.js`).
 - **Yapay zekâ servisi, API, abonelik veya ücret yok.** Öğretim sistemi uygulamanın içindeki kurallarla çalışır.
 - Kayıtlar yalnızca kullanılan cihazda tutulur, hiçbir yere gönderilmez. Bir kez açıldıktan sonra internetsiz de çalışır.
 - 65 konu: her birinde üç düzeyli anlatım, örnek, kavram kartları, evde yapılacak etkinlik ve sorular.
@@ -25,7 +26,7 @@ Uygulama serbest yazılan soruları cevaplayamaz; hazırlanmış konu ve sorular
 
 ## Kaynaklar
 
-Konu sırası, kavramlar ve sayfa numaraları MEB 5. sınıf ders kitaplarını izler (Matematik 1-2, Fen Bilimleri 1-2, Sosyal Bilgiler 1-2, İngilizce). Kitap metinleri, soruları ve görselleri bu depoda **yoktur**; anlatım, soru ve çizimler özgündür. MEB'in resmî uygulaması değildir.
+Konu sırası, kavramlar ve sayfa numaraları MEB 5. sınıf ders kitaplarını izler (Matematik 1-2, Fen Bilimleri 1-2, Sosyal Bilgiler 1-2, İngilizce). Kitap metinleri, soruları ve görselleri bu depoda **yoktur**; anlatım, soru ve çizimler özgündür. Başlık yazı tipi Abril Fatface, SIL Açık Yazı Tipi Lisansı ile kullanılır (`yazi/LISANS.txt`). MEB'in resmî uygulaması değildir.
 
 ## Yeni konu veya kitap ekleme
 
