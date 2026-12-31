@@ -45,7 +45,7 @@
   const BOLUM = { soru: ["Soru çöz", "Bir konu seç ya da karışık sorularla kendini dene.", id => "#/soru/" + id], kart: ["Kart eşleştirme", "Kavramları açıklamalarıyla eşleştir.", id => "#/kart/" + id], etkinlik: ["Etkinlikler", "Evde yapabileceğin gözlem ve deneyler.", id => "#/konu/" + id + "/etkinlik"] };
   function bolumEkrani(b) {
     const B = BOLUM[b]; if (!B) return anaEkran();
-    yaz('<header class="ust"><a class="geri" href="#/">' + GERI + "Ana sayfa</a><h1>" + B[0] + "</h1><p>" + B[1] + "</p></header>" + (b === "soru" ? '<div class="sira"><a class="dugme" href="#/karisik">10 karışık soru çöz</a></div>' : "") +
+    yaz('<header class="ust"><a class="geri" href="#/">' + GERI + "Ana sayfa</a><h1>" + B[0] + "</h1><p>" + B[1] + "</p></header>" + (b === "etkinlik" && window.Lab ? '<div class="sira"><a class="dugme" data-ders="lab" href="#/lab">Laboratuvara gir</a></div>' : b === "soru" ? '<div class="sira"><a class="dugme" href="#/karisik">10 karışık soru çöz</a></div>' : "") +
       '<div class="kagit bolum">' + Object.keys(DERSLER).map(d => '<details data-ders="' + d + '"><summary>' + DERSLER[d].ad + "<small>" + dersK(d).length + (b === "etkinlik" ? " etkinlik" : " konu") + "</small></summary><ul>" + dersK(d).map(k => '<li><a class="satir" href="' + B[2](k.id) + '">' + rozet(k.id).svg + "<span><strong>" + kac(b === "etkinlik" ? k.etkinlik.ad : k.ad) + "</strong><small>" + (b === "etkinlik" ? kac(k.ad) : rozet(k.id).ad) + "</small></span></a></li>").join("") + "</ul></details>").join("") + "</div>");
   }
   /* Önce çalışılmış konulardan, yetmezse sıradaki konulardan karışık sorular */
@@ -61,7 +61,7 @@
   }
   function konuEkrani(id, ek) {
     const k = konu(id); if (!k) return anaEkran();
-    const etk = ek === "etkinlik", sv = +ek >= 1 && +ek <= 3 ? +ek : M.seviye(kayit, id), an = [0, "kolay", "orta", "ileri"], ing = k.ders === "ing", kk = M.konuKaydi(kayit, id);
+    const etk = ek === "etkinlik", sv = +ek >= 1 && +ek <= 3 ? +ek : M.seviye(kayit, id), an = [0, "kolay", "orta", "ileri"], ing = k.ders === "ing", kk = M.konuKaydi(kayit, id), lab = window.Lab && window.Lab.konu(id);
     const on = (k.on || []).map(konu).filter(o => M.konuKaydi(kayit, o.id).cevap >= 2 && M.konuKaydi(kayit, o.id).puan < 0.6)[0];
     yaz('<header class="ust"><a class="geri" href="#/ders/' + k.ders + '">' + GERI + DERSLER[k.ders].ad + "</a><h1>" + kac(k.ad) + "</h1><p>Vaka " + vakaNo(id) + ": " + rozet(id).ad + "</p></header>" +
       (on ? konus("dusun", "ip", '<h3>Önce bir hatırlatma</h3><p>Bu vaka “' + kac(on.ad) + '” dosyasına dayanıyor ve orada zorlanmıştın. <a href="#/konu/' + on.id + '/1">Kısaca bak</a></p>') : "") + '<div class="kagit">' +
@@ -71,7 +71,7 @@
       '<div class="sira"><a class="dugme" href="#/soru/' + id + '">' + (kk.cevap ? "Soru çözmeye devam et" : "Soru çöz") + '</a><a class="dugme ikinci" href="#/kart/' + id + '">Kart eşleştir</a></div></div>' +
       '<div class="kagit"><h2>' + (ing ? "Sözcükler" : "Anahtar kavramlar") + '</h2><dl class="terim">' + k.kavram.map(v => "<div><dt" + (ing ? ' lang="en"' : "") + ">" + kac(v[0]) + "</dt><dd>" + kac(v[1]) + "</dd>" + (ing && ses ? '<button class="dinle" data-oku="' + kac(v[0]) + '" aria-label="' + kac(v[0]) + ' sözcüğünü dinle">' + SES + "</button>" : "") + '<span class="cz"></span></div>').join("") + "</dl></div>" +
       '<section class="kagit" id="etkinlik"><h2>Etkinlik: ' + kac(k.etkinlik.ad) + '</h2><p class="soluk">Gerekenler: ' + kac(k.etkinlik.mal) + '</p><ol class="adim">' + k.etkinlik.adim.map(a => "<li>" + kac(a) + "</li>").join("") + "</ol></section>" +
-      '<section class="kagit kitapla"><h2>Kitabınla birlikte</h2><p class="soluk">Kitabını aç, izleri sayfa sayfa sür.</p><ol>' + (k.kitapta || []).map(x => "<li><b>Sayfa " + kac(x[0]) + "</b><span>" + kac(x[1]) + "</span></li>").join("") + '</ol></section><p class="kaynak">Kitabında: ' + kac(DERSLER[k.ders].kitaplar[k.kitap]) + ", sayfa " + k.sayfa + ".</p>", k.ders);
+      (lab ? '<section class="kagit" data-ders="lab"><h2>Laboratuvarda dene</h2><p>' + kac(lab.ad) + (lab.bitti ? " deneyini tamamladın. İstersen yeniden yap." : " deneyini uygulamanın içinde yapabilirsin.") + '</p><div class="sira"><a class="dugme" href="' + lab.yol + '">Deneye gir</a></div></section>' : "") + '<section class="kagit kitapla"><h2>Kitabınla birlikte</h2><p class="soluk">Kitabını aç, izleri sayfa sayfa sür.</p><ol>' + (k.kitapta || []).map(x => "<li><b>Sayfa " + kac(x[0]) + "</b><span>" + kac(x[1]) + "</span></li>").join("") + '</ol></section><p class="kaynak">Kitabında: ' + kac(DERSLER[k.ders].kitaplar[k.kitap]) + ", sayfa " + k.sayfa + ".</p>", k.ders);
     const anlat = n => { document.getElementById("anlatim").innerHTML = k.anlat[an[n]].map(p => "<p>" + bic(p) + "</p>").join("") + window.Sekil(k.g); $.querySelectorAll("[data-sv]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.sv === n)); };
     anlat(sv);
     $.querySelectorAll("[data-sv]").forEach(b => b.onclick = () => anlat(+b.dataset.sv));
@@ -163,7 +163,7 @@
       (kayit.toplam ? '<div class="sira" id="sil"><button class="dugme ikinci">Kayıtlarımı sil</button></div>' : ""));
     const s = document.querySelector("#sil button"); if (s) s.onclick = () => {
       document.getElementById("sil").innerHTML = '<p style="flex:1 1 100%"><b>Bütün ilerlemen silinsin mi?</b> Bu işlem geri alınamaz.</p><button class="dugme ikinci" id="h">Vazgeç</button><button class="dugme" id="e" style="background:#a8321c">Evet, sil</button>';
-      document.getElementById("h").onclick = ilerlemeEkrani; document.getElementById("e").onclick = () => { kayit = M.bosKayit(); sakla(); ilerlemeEkrani(); };
+      document.getElementById("h").onclick = ilerlemeEkrani; document.getElementById("e").onclick = () => { kayit = M.bosKayit(); sakla(); if (window.Lab) window.Lab.sil(); ilerlemeEkrani(); };
     };
   }
 
@@ -171,7 +171,7 @@
     const p = location.hash.replace(/^#\/?/, "").split("/"), e = p[0];
     try { speechSynthesis.cancel(); } catch (x) { /* ses yok */ }
     scrollTo(0, 0);
-    if (e === "ders") dersEkrani(p[1]); else if (e === "konu") konuEkrani(p[1], p[2]); else if (e === "soru") soruEkrani(p[1]); else if (e === "tekrar") soruEkrani(""); else if (e === "kart") kartEkrani(p[1]); else if (e === "karisik") soruEkrani("", karisikSec()); else if (e === "bolum") bolumEkrani(p[1]); else if (e === "lab" && window.Lab) { yaz(""); window.Lab.goster($, p[1]); } else if (e === "gelisim") ilerlemeEkrani(); else anaEkran();
+    if (e === "ders") dersEkrani(p[1]); else if (e === "konu") konuEkrani(p[1], p[2]); else if (e === "soru") soruEkrani(p[1]); else if (e === "tekrar") soruEkrani(""); else if (e === "kart") kartEkrani(p[1]); else if (e === "karisik") soruEkrani("", karisikSec()); else if (e === "bolum") bolumEkrani(p[1]); else if (e === "lab" && window.Lab) { yaz("", "lab"); window.Lab.goster($, p[1]); } else if (e === "gelisim") ilerlemeEkrani(); else anaEkran();
     const m = [["#/", "Ana sayfa", "M4 11l8-7 8 7v9h-5v-6H9v6H4z"], ["#/tekrar", "Tekrar", "M5 12a7 7 0 0112-5l2 2M19 4v5h-5M19 12a7 7 0 01-12 5l-2-2M5 20v-5h5"], ["#/bolum/soru", "Soru çöz", "M7 3h8l4 4v14H7zM10 11h6M10 15h6"]].concat(window.Lab ? [["#/lab", "Laboratuvar", "M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3M7.5 15h9"]] : [], [["#/gelisim", "Gelişim", "M4 20V11h4v9M10 20V4h4v16M16 20v-6h4v6"]]);
     const etkin = e === "tekrar" || e === "gelisim" || e === "lab" ? "#/" + e : e === "karisik" || e === "bolum" && p[1] === "soru" ? "#/bolum/soru" : "#/";
     document.getElementById("alt").innerHTML = m.map(x => '<a href="' + x[0] + '"' + (x[0] === etkin ? ' aria-current="page"' : "") + ">" + ik(x[2]) + x[1] + "</a>").join("");

@@ -68,7 +68,16 @@ for (const k of K) { const r = M.rastgele(11); for (let t = 0; t < 40; t++) { co
 
 /* Dış bağlantı ve çevrimdışı listesi */
 const js = fs.readdirSync(kok + "/js").map(f => "js/" + f), ic = fs.readdirSync(kok + "/icerik").map(f => "icerik/" + f);
-for (const f of ["index.html", "sw.js", "css/stil.css", ...js, ...ic]) assert(!/https?:\/\/|XMLHttpRequest|WebSocket|sendBeacon/.test(fs.readFileSync(kok + "/" + f, "utf8")), f + " dış adres içeriyor");
+for (const f of ["index.html", "sw.js", "css/stil.css", "css/laboratuvar.css", ...js, ...ic]) assert(!/https?:\/\/|XMLHttpRequest|WebSocket|sendBeacon/.test(fs.readFileSync(kok + "/" + f, "utf8")), f + " dış adres içeriyor");
 const sw = fs.readFileSync(kok + "/sw.js", "utf8"), html = fs.readFileSync(kok + "/index.html", "utf8");
 for (const f of [...js, ...ic]) assert(sw.includes(f) && html.includes(f), f + " listede yok"); for (const f of sw.match(/"[\w/-]+\.\w+"/g)) assert(fs.existsSync(kok + "/" + JSON.parse(f)), f);
-console.log("Tamam: " + K.length + " konu, " + K.reduce((a, k) => a + k.sorular.length, 0) + " yazılı soru, " + uretilen + " üretilen soru denetlendi, " + hesap + " cevap yeniden hesaplandı.");
+/* Laboratuvar: her deney bir Fen konusuna ve o konunun sayfalarına bağlı, bitirilebilir ve çizimi bozuk değil */
+vm.runInContext(fs.readFileSync(kok + "/js/laboratuvar-deneyler.js", "utf8"), c);
+for (const d of c.DENEYLER) {
+  const k = K.find(x => x.id === d.konu), [a, b] = k.sayfa.split("-").map(Number); assert(k.ders === "fen" && String(d.sayfa).split("-").every(x => +x >= a && +x <= b), d.id + " sayfa");
+  for (const t of [d.tahmin, d.yorum.sec]) assert(t.length === 3 && t.filter(x => x[1] === 1).length === 1, d.id + " tek doğru olmalı"); assert(d.yorum.sec.every(x => x[1] === 1 || x[1].length > 20) && d.degisken.length === 3, d.id + " açıklama");
+  let D1 = [{}]; for (const q of d.kontrol) { const v = Array.isArray(q[2]) ? q[2].map(x => x[0]) : Array.from({ length: (q[2].cok - q[2].en) / q[2].adim + 1 }, (_, i) => q[2].en + i * q[2].adim); assert(v.includes(d.ilk[q[0]]), d.id + " ilk"); D1 = D1.flatMap(x => v.map(y => ({ ...x, [q[0]]: y }))); }
+  assert(new Set(D1.map(x => d.olc(x).join("|"))).size >= d.gerek, d.id + " bitirilemez");
+  for (const x of D1) for (const t of [0, .5, 1]) assert(!/undefined|NaN|Infinity/.test(d.ciz(x, t) + d.olc(x)) && d.olc(x).length === d.baslik.length, d.id + " çizim " + JSON.stringify(x));
+}
+console.log("Tamam: " + c.DENEYLER.length + " deney, " + K.length + " konu, " + K.reduce((a, k) => a + k.sorular.length, 0) + " yazılı soru, " + uretilen + " üretilen soru denetlendi, " + hesap + " cevap yeniden hesaplandı.");
